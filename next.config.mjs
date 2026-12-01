@@ -1,6 +1,12 @@
 const nextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: '/about', destination: '/#how-it-works', permanent: true },
+      { source: '/price', destination: '/#price', permanent: true },
+    ]
+  },
   headers() {
     return [{
       source: '/:path*',

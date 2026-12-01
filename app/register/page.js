@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { authDestination, authLink, registerUser } from '../../lib/auth-client'
-import SiteNav from '../site-nav'
+import AuthShell from '../components/auth-shell'
+import PasswordField from '../components/password-field'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -32,70 +33,15 @@ export default function RegisterPage() {
     }
   }
 
-  return (
-    <div className="page-shell narrow-shell">
-      <header className="site-header">
-        <div className="brand-wordmark-card" aria-label="Kno U Kno brand">
-          <span>Kno U Kno</span>
-        </div>
-        <SiteNav loginHref={loginLink} />
-      </header>
-
-      <main className="auth-wrap">
-        <section className="auth-card">
-          <div className="auth-brand-icon" aria-label="Kno U Kno brand mark">
-            <img src="/brand/logo-mark.svg" alt="Kno U Kno brand mark" />
-          </div>
-          <p className="eyebrow">Register</p>
-          <h1>Create your account</h1>
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <label>
-              Full name
-              <input
-                type="text"
-                value={form.fullName}
-                onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value }))}
-                placeholder="Your name"
-                required
-              />
-            </label>
-
-            <label>
-              Email
-              <input
-                type="email"
-                value={form.email}
-                onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-                placeholder="you@example.com"
-                required
-              />
-            </label>
-
-            <label>
-              Password
-              <input
-                type="password"
-                value={form.password}
-                onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
-                placeholder="••••••••"
-                minLength={6}
-                required
-              />
-            </label>
-
-            {error ? <p className="form-message error-message">{error}</p> : null}
-
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Creating account...' : 'Create account'}
-            </button>
-          </form>
-
-          <p className="auth-switch">
-            Already have an account? <Link href={loginLink}>Login</Link>
-          </p>
-        </section>
-      </main>
-    </div>
-  )
+  return <AuthShell eyebrow="Your next chapter starts here" title="Make room for your idea." description="Create your account. Start your free trial whenever you’re ready." loginHref={loginLink}>
+    <form className="new-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <label className="new-field">Full name<input type="text" name="name" autoComplete="name" value={form.fullName} onChange={event => setForm(current => ({ ...current, fullName: event.target.value }))} placeholder="Your name" required /></label>
+      <label className="new-field">Email address<input type="email" name="email" autoComplete="email" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} placeholder="you@example.com" required /></label>
+      <PasswordField name="password" autoComplete="new-password" aria-describedby="password-guidance" minLength={6} value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} required />
+      <p className="new-field-hint" id="password-guidance">Use at least 6 characters. Choose a password you don’t use elsewhere.</p>
+      {error && <p role="alert" className="new-form-error">{error}</p>}
+      <button className="new-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Create my account'}</button>
+    </form>
+    <p className="new-auth-switch">Already registered? <Link href={loginLink}>Log in instead</Link></p>
+  </AuthShell>
 }

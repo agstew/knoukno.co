@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { authDestination, authLink, loginUser } from '../../lib/auth-client'
-import SiteNav from '../site-nav'
+import AuthShell from '../components/auth-shell'
+import PasswordField from '../components/password-field'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -32,61 +33,14 @@ export default function LoginPage() {
     }
   }
 
-  return (
-    <div className="page-shell narrow-shell">
-      <header className="site-header">
-        <div className="brand-wordmark-card" aria-label="Kno U Kno brand">
-          <span>Kno U Kno</span>
-        </div>
-        <SiteNav registerHref={registerLink} />
-      </header>
-
-      <main className="auth-wrap">
-        <section className="auth-card">
-          <div className="auth-brand-icon" aria-label="Kno U Kno brand mark">
-            <img src="/brand/logo-mark.svg" alt="Kno U Kno brand mark" />
-          </div>
-          <p className="eyebrow">Login</p>
-          <h1>Access your business dashboard</h1>
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <label>
-              Email
-              <input
-                type="email"
-                value={form.email}
-                onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-                placeholder="name@example.com"
-                required
-              />
-            </label>
-
-            <label>
-              Password
-              <input
-                type="password"
-                value={form.password}
-                onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
-                placeholder="••••••••"
-                required
-              />
-            </label>
-
-            {error ? <p className="form-message error-message">{error}</p> : null}
-
-            <div className="auth-actions-row">
-              <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Signing in...' : 'Go to dashboard'}
-              </button>
-              <Link href="/forgot-password" className="text-link">Forgot my password?</Link>
-            </div>
-          </form>
-
-          <p className="auth-switch">
-            Need an account? <Link href={registerLink}>Create one</Link>
-          </p>
-        </section>
-      </main>
-    </div>
-  )
+  return <AuthShell eyebrow="Welcome back" title="Pick up where you left off." description="Log in to your questions, your answers, and your next step." registerHref={registerLink}>
+    <form className="new-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <label className="new-field">Email address<input type="email" name="email" autoComplete="email" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} placeholder="you@example.com" required /></label>
+      <PasswordField name="password" value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} required />
+      <Link className="new-form-link" href="/forgot-password">Forgot your password?</Link>
+      {error && <p role="alert" className="new-form-error">{error}</p>}
+      <button className="new-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Logging in…' : 'Log in'}</button>
+    </form>
+    <p className="new-auth-switch">New to Kno U Kno? <Link href={registerLink}>Create an account</Link></p>
+  </AuthShell>
 }

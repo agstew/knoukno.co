@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { clearSession, getSession } from '../../lib/auth-client'
-import SiteNav from '../site-nav'
+import PublicHeader from '../components/public-header'
+import PublicFooter from '../components/public-footer'
 
 export default function FreeTrialPage() {
   const [signedIn, setSignedIn] = useState(false)
@@ -86,14 +87,19 @@ export default function FreeTrialPage() {
     }
   }
 
-  return <div className="page-shell narrow-shell">
-    <header className="site-header business-site-header"><Link href="/" className="brand-mark-wrap">Kno U Kno</Link><SiteNav beforeLeave={() => !trial || answer === (trial.answers?.[index] || '') || window.confirm('You have an unsaved answer. Leave without saving?')} /></header>
-    <main className="business-workflow">
+  return <div className="new-site" onClickCapture={event => {
+    if (event.target.closest('a') && trial && answer !== (trial.answers?.[index] || '') && !window.confirm('You have an unsaved answer. Leave without saving?')) {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }}><PublicHeader /><div className="page-shell narrow-shell">
+
+    <main id="main-content" className="business-workflow">
       <section className="business-card">
         <h1>Free three-day trial</h1>
         {loading ? <p>Loading your trial...</p> : !signedIn ? <>
           <p>Register or sign in to start your one-time trial of five prepared questions and examples.</p>
-          <p><Link href="/register?next=trial">Register</Link> or <Link href="/login?next=trial">sign in</Link></p>
+          <div className="new-actions"><Link className="new-button" href="/register?next=trial">Create a free account</Link><Link className="new-text-link" href="/login?next=trial">Log in</Link></div>
         </> : loadFailed ? <p>Reload the page to try again.</p> : !trial ? <>
           <p>Starting your trial gives you three days to answer five prepared questions. You can start it once per account.</p>
           <form className="business-form" onSubmit={start}>
@@ -113,7 +119,7 @@ export default function FreeTrialPage() {
             <button type="submit" disabled={busy || !trial.active}>Save answer</button>
           </form>
           <nav className="business-pagination" aria-label="Trial question pagination">
-            {trial.questions.map((question, itemIndex) => <button key={itemIndex} type="button" disabled={busy} aria-current={index === itemIndex ? 'page' : undefined} onClick={() => { setIndex(itemIndex); setNotice('') }}>{itemIndex + 1}</button>)}
+            {trial.questions.map((question, itemIndex) => <button key={itemIndex} type="button" disabled={busy} aria-current={index === itemIndex ? 'page' : undefined} onClick={() => { if (itemIndex !== index && answer !== (trial.answers?.[index] || '') && !window.confirm('You have an unsaved answer. Switch questions without saving?')) return; setIndex(itemIndex); setNotice('') }}>{itemIndex + 1}</button>)}
           </nav>
           <p>Save your answer before changing questions. Print includes all saved answers.</p>
           <button type="button" onClick={() => window.print()}>Print page</button>
@@ -131,5 +137,5 @@ export default function FreeTrialPage() {
         <p className="business-print-answer">{trial.answers?.[itemIndex] || 'No saved answer.'}</p>
       </li>)}</ol>
     </section>}
-  </div>
+  </div><PublicFooter /></div>
 }

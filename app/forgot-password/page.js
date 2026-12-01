@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import SiteNav from '../site-nav'
+import AuthShell from '../components/auth-shell'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -43,50 +43,13 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  return (
-    <div className="page-shell narrow-shell">
-      <header className="site-header">
-        <div className="brand-wordmark-card" aria-label="Kno U Kno brand">
-          <span>Kno U Kno</span>
-        </div>
-        <SiteNav />
-      </header>
-
-      <main className="auth-wrap">
-        <section className="auth-card">
-          <div className="auth-brand-icon" aria-label="Kno U Kno brand mark">
-            <img src="/brand/logo-mark.svg" alt="Kno U Kno brand mark" />
-          </div>
-          <p className="eyebrow">Reset password</p>
-          <h1>Forgot your password?</h1>
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <label>
-              Email
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="name@example.com"
-                required
-              />
-            </label>
-
-            {status.error ? <p className="form-message error-message">{status.error}</p> : null}
-            {status.isSubmitted ? (
-              <p className="form-message success-message">{status.message}</p>
-            ) : null}
-
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Sending...' : 'Send reset link'}
-            </button>
-          </form>
-
-          <p className="auth-switch">
-            Back to <Link href="/login">Login</Link>
-          </p>
-        </section>
-      </main>
-    </div>
-  )
+  return <AuthShell eyebrow="Account help" title="Let’s get you back in." description="Enter the email you used to register. We’ll send a link to choose a new password.">
+    {status.isSubmitted ? <div role="status" className="new-form-success"><strong>Check your inbox.</strong><p>{status.message}</p><p>Check your spam folder too. Reset links expire after one hour.</p><Link href="/login">Back to login</Link></div> :
+    <form className="new-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <label className="new-field">Email address<input name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
+      {status.error && <p role="alert" className="new-form-error">{status.error}</p>}
+      <button className="new-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending reset link…' : 'Send reset link'}</button>
+    </form>}
+    <p className="new-auth-switch">Remember your password? <Link href="/login">Log in</Link></p>
+  </AuthShell>
 }
