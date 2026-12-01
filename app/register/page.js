@@ -33,7 +33,7 @@ export default function RegisterPage() {
     }
   }
 
-  return <AuthShell eyebrow="Your next chapter starts here" title="Make room for your idea." description="Create your account. Start your free trial whenever you’re ready." loginHref={loginLink}>
+  return <AuthShell eyebrow="Your next chapter starts here" title="Make room for your idea." description="Create your account and give your ideas a place to grow." loginHref={loginLink}>
     <form className="new-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
       <label className="new-field">Full name<input type="text" name="name" autoComplete="name" value={form.fullName} onChange={event => setForm(current => ({ ...current, fullName: event.target.value }))} placeholder="Your name" required /></label>
       <label className="new-field">Email address<input type="email" name="email" autoComplete="email" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} placeholder="you@example.com" required /></label>

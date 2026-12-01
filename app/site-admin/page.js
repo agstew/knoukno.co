@@ -112,7 +112,7 @@ export default function SiteAdminPage() {
           <h2>Site overview</h2>
           <p>Registered accounts: {overview.counts.users}</p>
           <p>Business titles: {overview.counts.businesses}</p>
-          <p>Free trials started: {overview.counts.trials}</p>
+          <p>Trials started: {overview.counts.trials}</p>
           <h2>MongoDB records</h2>
           <p>Choose a category to inspect existing records. Some actions do not yet have stored records.</p>
           <nav aria-label="Administrator record categories">

@@ -36,7 +36,7 @@ export default function FreeTrialPage() {
       if (response.status === 403 && method === 'PATCH') {
         setTrial((current) => current && { ...current, active: false })
       }
-      throw new Error(payload.error || 'Unable to access your free trial.')
+      throw new Error(payload.error || 'Unable to access your trial.')
     }
     return payload.trial
   }
@@ -96,16 +96,16 @@ export default function FreeTrialPage() {
 
     <main id="main-content" className="business-workflow">
       <section className="business-card">
-        <h1>Free three-day trial</h1>
+        <h1>Three-day trial</h1>
         {loading ? <p>Loading your trial...</p> : !signedIn ? <>
           <p>Register or sign in to start your one-time trial of five prepared questions and examples.</p>
-          <div className="new-actions"><Link className="new-button" href="/register?next=trial">Create a free account</Link><Link className="new-text-link" href="/login?next=trial">Log in</Link></div>
+          <div className="new-actions"><Link className="new-button" href="/register?next=trial">Create an account</Link><Link className="new-text-link" href="/login?next=trial">Log in</Link></div>
         </> : loadFailed ? <p>Reload the page to try again.</p> : !trial ? <>
           <p>Starting your trial gives you three days to answer five prepared questions. You can start it once per account.</p>
           <form className="business-form" onSubmit={start}>
             <label htmlFor="trial-title">Business title</label>
             <input id="trial-title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} required />
-            <button type="submit" disabled={busy}>Start free trial</button>
+            <button type="submit" disabled={busy}>Start trial</button>
           </form>
         </> : <>
           <h2>{trial.title}</h2>
