@@ -42,7 +42,7 @@ test('only active plans matching price, interval, and recurring terms are accept
   assert.throws(() => validatePlan({ ...plan, payment_preferences: { setup_fee: { value: '10.00' } } }, expected), /does not match/)
 })
 
-test('bonus plans require a one-time $100 fee and the correct base billing interval', () => {
+test('bonus plans use their respective setup fees and billing intervals', () => {
   const member = expectedPlan('Member-Bonus', env)
   const bonusPlan = { ...plan, id: member.id, payment_preferences: { setup_fee: { currency_code: 'USD', value: '100.00' } } }
   assert.equal(member.amount, '39.00')
@@ -57,15 +57,16 @@ test('bonus plans require a one-time $100 fee and the correct base billing inter
   assert.throws(() => validatePlan({ ...bonusPlan, payment_preferences: { setup_fee: { currency_code: 'EUR', value: '100.00' } } }, member), /does not match/)
 
   const pro = expectedPlan('Pro-Bonus', env)
-  assert.equal(pro.amount, '436.00')
-  assert.equal(pro.interval, 'YEAR')
+  assert.equal(pro.amount, '299.00')
+  assert.equal(pro.interval, 'MONTH')
   const proDisplay = pricePlans.find((item) => item.name === 'Pro-Bonus')
-  assert.equal(proDisplay.firstPayment, '$536.00')
+  assert.equal(proDisplay.firstPayment, '$299.00')
   assert.equal(Number(proDisplay.firstPayment.slice(1)), Number(pro.amount) + Number(pro.setupFee))
   const proPlan = {
     ...bonusPlan,
     id: pro.id,
-    billing_cycles: [{ ...plan.billing_cycles[0], frequency: { interval_unit: 'YEAR', interval_count: 1 }, pricing_scheme: { fixed_price: { currency_code: 'USD', value: '436.00' } } }],
+    payment_preferences: { setup_fee: { currency_code: 'USD', value: '0.00' } },
+    billing_cycles: [{ ...plan.billing_cycles[0], frequency: { interval_unit: 'MONTH', interval_count: 1 }, pricing_scheme: { fixed_price: { currency_code: 'USD', value: '299.00' } } }],
   }
   assert.doesNotThrow(() => validatePlan(proPlan, pro))
   assert.throws(() => validatePlan({

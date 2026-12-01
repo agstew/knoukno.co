@@ -100,3 +100,15 @@ test('rejects missing configuration, malformed events, missing headers and faile
   const fetchImpl = async (url) => Response.json(url.endsWith('/oauth2/token') ? { access_token: 'token' } : { verification_status: 'FAILURE' })
   await assert.rejects(verifyLiveWebhook({ headers, event, env: configured, fetchImpl }), /signature verification failed/)
 })
+
+
+test('Pro Bonus requires $299 monthly, unlimited cycles, no setup fee and no tax', () => {
+  const expected = expectedLivePlan('Pro-Bonus', { PAYPAL_LIVE_PRO_BONUS_PLAN_ID: 'P-5DJ67472415165012NMELMCI' })
+  assert.equal(expected.amount, '299.00')
+  assert.equal(expected.interval, 'MONTH')
+  const actual = { ...plan, id: expected.id, billing_cycles: [{ ...plan.billing_cycles[0], pricing_scheme: { fixed_price: { currency_code: 'USD', value: '299.00' } } }] }
+  assert.doesNotThrow(() => validateLivePlan(actual, expected))
+  assert.throws(() => validateLivePlan({ ...actual, payment_preferences: { setup_fee: { currency_code: 'USD', value: '100.00' } } }, expected), /does not match/)
+  assert.throws(() => validateLivePlan({ ...actual, billing_cycles: [{ ...actual.billing_cycles[0], frequency: { interval_unit: 'YEAR', interval_count: 1 } }] }, expected), /does not match/)
+  assert.throws(() => validateLivePlan({ ...actual, taxes: { percentage: '5' } }, expected), /does not match/)
+})

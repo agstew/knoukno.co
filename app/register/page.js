@@ -1,8 +1,11 @@
 import Link from 'next/link'
+import { pricePlans } from '../../lib/site-data'
 import AuthShell from '../components/auth-shell'
 
 export default function RegisterPage() {
+  const plan = pricePlans.find(item => item.name === 'Pro-Bonus')
   return <AuthShell eyebrow="Payment before registration" title="Choose your plan first." description="Payment must be confirmed before you create your Kno U Kno account.">
+    <section aria-label="Pro Bonus plan"><h2>Pro Bonus</h2><p><strong>{plan.price} USD per month</strong></p><p>No setup fee. Renews monthly until canceled.</p></section>
     <ol>
       <li>Choose a paid plan.</li>
       <li>Complete payment.</li>
