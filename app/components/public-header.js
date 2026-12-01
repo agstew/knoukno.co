@@ -22,7 +22,7 @@ export default function PublicHeader({ loginHref = '/login', registerHref = '/re
       <button ref={menuButton} className="new-menu" type="button" aria-expanded={open} aria-controls="public-navigation" onClick={() => setOpen(!open)}>{open ? 'Close menu' : 'Menu'}<span aria-hidden="true">{open ? '×' : '☰'}</span></button>
       <nav id="public-navigation" className={`new-nav ${open ? 'is-open' : ''}`} aria-label="Main navigation" onClick={() => setOpen(false)} onKeyDown={event => { if (event.key === 'Escape') { setOpen(false); menuButton.current?.focus() } }}>
         <Link href="/#how-it-works">How it works</Link><Link href="/#explore">Explore questions</Link><Link href="/#price">Plans</Link>
-        {signedIn ? <Link className="new-button new-button-small" href="/business">Open dashboard</Link> : <><Link href={loginHref}>Log in</Link><Link className="new-button new-button-small" href={registerHref}>Get started</Link></>}
+        {signedIn ? <Link className="new-button new-button-small" href="/business">Open dashboard</Link> : <><Link href={loginHref}>Log in</Link><Link className="new-button new-button-small" href={registerHref}>Choose a plan</Link></>}
       </nav>
     </header>
   </>
