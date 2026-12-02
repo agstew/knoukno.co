@@ -1,21 +1,74 @@
+'use client'
 import Link from 'next/link'
-import { pricePlans } from '../../lib/site-data'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import AuthShell from '../components/auth-shell'
+import PasswordField from '../components/password-field'
+import { registerUser } from '../../lib/auth-client'
 
 export default function RegisterPage() {
-  const plan = pricePlans.find(item => item.name === 'Pro-Bonus')
-  return <AuthShell eyebrow="Payment before registration" title="Choose your plan first." description="Payment must be confirmed before you create your Kno U Kno account.">
-    <section aria-label="Pro Bonus plan"><h2>Pro Bonus</h2><p><strong>{plan.price} USD per month</strong></p><p>No setup fee. Renews monthly until canceled.</p></section>
-    <ol>
-      <li>Choose a paid plan.</li>
-      <li>Complete payment.</li>
-      <li>Create your account after payment is confirmed.</li>
-    </ol>
-    <div role="status" className="new-form-error">
-      <strong>Online checkout is currently unavailable.</strong>
-      <p>New registration is paused until payments are available. Please check back later or contact us for help.</p>
-    </div>
-    <a className="new-button" href="mailto:knoukno006@gmail.com">Contact us</a>
+  const router = useRouter()
+  const [state, setState] = useState('loading')
+  const [email, setEmail] = useState('')
+  const [fullName, setFullName] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [cancelled, setCancelled] = useState(false)
+  async function check() {
+    setBusy(true); setError('')
+    try {
+      const response = await fetch('/api/checkout', { cache: 'no-store' })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error)
+      setState(data.state)
+      if (data.email) setEmail(data.email)
+    } catch (err) { setError(err.message); setState('verification-error') }
+    finally { setBusy(false) }
+  }
+  useEffect(() => { setCancelled(new URLSearchParams(window.location.search).get('payment') === 'cancelled'); check() }, [])
+  async function pay(event) {
+    event.preventDefault(); setBusy(true); setError('')
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+        const data = await response.json()
+        if (!response.ok) throw new Error(data.error)
+        if (data.retry) continue
+        const url = new URL(data.approvalUrl)
+        if (url.protocol !== 'https:' || url.hostname !== 'www.paypal.com') throw new Error('Invalid checkout link.')
+        window.location.assign(url.href); return
+      }
+      throw new Error('Please allow cookies, then retry checkout.')
+    } catch (err) { setError(err.message); setBusy(false) }
+  }
+  async function register(event) {
+    event.preventDefault(); setBusy(true); setError('')
+    try { await registerUser({ fullName, email, password }); router.push('/business') }
+    catch (err) { setError(err.message); setBusy(false) }
+  }
+  return <AuthShell eyebrow="Payment before registration" title={state === 'paid' ? 'Finish your account.' : 'Start with Pro Bonus.'} description="Complete your payment with PayPal, then create your Kno U Kno account.">
+    <section aria-label="Pro Bonus plan"><h2>Pro Bonus</h2><p><strong>$299.00 USD per month</strong></p><p>No setup fee. Renews monthly until canceled. Manage or cancel your subscription in your PayPal account.</p></section>
+    {state === 'loading' && <p role="status">Checking checkout status…</p>}
+    {cancelled && state !== 'paid' && <p role="status">You returned from checkout. Check payment status if you already approved payment.</p>}
+    {error && <p role="alert" className="new-form-error">{error}</p>}
+    {(state === 'new' || state === 'pending') && <>
+      {state === 'pending' && <p role="status">Payment has not been confirmed. If you already paid, check again—do not start another payment.</p>}
+      <form className="new-auth-form" onSubmit={pay} aria-busy={busy}>
+        <label className="new-field">Account email<input type="email" name="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} readOnly={state === 'pending'} required maxLength={254} /></label>
+        <p className="new-field-hint">Use this browser to finish registration after PayPal returns you here. Your account email may differ from your PayPal email.</p>
+        <button className="new-button" disabled={busy}>{busy ? 'Please wait…' : state === 'pending' ? 'Continue PayPal checkout' : 'Subscribe with PayPal'}</button>
+      </form>
+    </>}
+    {state === 'paid' && <><p role="status">Payment verified. Create your account for {email}.</p><form className="new-auth-form" onSubmit={register} aria-busy={busy}>
+      <label className="new-field">Full name<input name="name" autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)} required maxLength={120} /></label>
+      <PasswordField name="password" autoComplete="new-password" minLength={8} value={password} onChange={event => setPassword(event.target.value)} required />
+      <p className="new-field-hint">Use at least 8 characters.</p>
+      <button className="new-button" disabled={busy}>{busy ? 'Creating account…' : 'Create my account'}</button>
+    </form></>}
+    {state === 'registered' && <p role="status">Your account has already been created. Log in to continue.</p>}
+    {['pending', 'verification-error'].includes(state) && <button className="new-button" type="button" onClick={check} disabled={busy}>Check payment status</button>}
     <p className="new-auth-switch">Already registered? <Link href="/login">Log in</Link></p>
+    <p className="new-small">Paid but unable to finish? <a href="mailto:knoukno006@gmail.com">Contact us</a>. Do not pay again.</p>
   </AuthShell>
 }
