@@ -1,5 +1,5 @@
-/* Kno U Kno public experience: Dodger Blue, Snow White, Dark Green. */
-.new-site { --ink: #103528; --muted: #50675c; --snow: #fffafa; --green: #006400; --blue: #1e90ff; --border: #d6e2dd; color: var(--ink); background: var(--snow); font-family: Arial, Helvetica, sans-serif; line-height: 1.6; }
+/* Kno U Kno public experience: Dodger Blue, snow white, black, and gold. */
+.new-site { --ink: #111827; --muted: #52606f; --snow: #fffafa; --green: #1e90ff; --blue: #1e90ff; --gold: #d4af37; --border: #dbe4ef; color: var(--ink); background: var(--snow); font-family: Arial, Helvetica, sans-serif; line-height: 1.6; }
 .new-site * { box-sizing: border-box; }
 .new-site h1, .new-site h2, .new-site h3, .new-site p { margin-top: 0; }
 .new-site h1, .new-site h2, .new-site h3 { color: var(--ink); line-height: 1.12; }
@@ -203,3 +203,132 @@
 .new-site .business-card h1 { font-size: clamp(2rem,4vw,3rem); }
 .new-site .business-card button:not(:disabled) { color: #071b10; }
 @media print { .new-header, .new-footer, .new-skip { display: none; } }
+
+/* Live palette: Dodger Blue, snow white, black, and gold. */
+.new-header {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: #111827;
+  box-shadow: 0 14px 40px rgba(17, 24, 39, 0.12);
+}
+
+.new-brand,
+.new-brand small,
+.new-nav > a,
+.new-menu {
+  color: #fffafa;
+}
+
+.new-brand-mark {
+  background: #1e90ff;
+  color: #fffafa;
+}
+
+.new-brand-mark > span {
+  color: #d4af37;
+}
+
+.new-nav > a:not(.new-button):hover {
+  color: #d4af37;
+}
+
+.new-menu {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: #17233a;
+}
+
+.new-kicker {
+  color: #9f7d1f;
+}
+
+.new-hero h1 > span {
+  color: #d4af37;
+}
+
+.new-site .new-button {
+  background: #1e90ff;
+  color: #fffafa;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.new-site .new-button:hover {
+  background: #d4af37;
+  color: #111827;
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.22);
+}
+
+.new-benefits {
+  background: #edf5ff;
+  border-color: #dbe4ef;
+}
+
+.new-benefits span:not(:first-child)::before,
+.new-step-icon,
+.new-kicker,
+.new-faq a,
+.new-faq summary > span,
+.new-auth-story li::before {
+  color: #9f7d1f;
+}
+
+.new-preview {
+  border-color: #b9cce2;
+  box-shadow: 16px 18px 0 #edf5ff, 0 18px 50px rgba(17, 24, 39, 0.1);
+}
+
+.new-preview-top,
+.new-step-icon,
+.new-final,
+.new-auth-story {
+  background: #edf5ff;
+}
+
+.new-preview-tabs button[aria-pressed="true"],
+.new-preview-tabs button:hover {
+  color: #111827;
+}
+
+.new-preview-tabs button[aria-pressed="true"] {
+  border-bottom-color: #d4af37;
+}
+
+.new-explore {
+  background: #111827;
+}
+
+.new-explore .new-kicker,
+.new-explore h2,
+.new-explore h3,
+.new-footer-brand span {
+  color: #d4af37;
+}
+
+.new-topic-grid article {
+  background: #17233a;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.new-price-card {
+  background: #edf5ff;
+  border-color: #c1d1e3;
+}
+
+.new-faq {
+  border-top-color: #dbe4ef;
+}
+
+.new-final {
+  border: 1px solid #dbe4ef;
+}
+
+.new-footer {
+  background: #111827;
+  color: #e8eef7;
+}
+
+.new-footer a:hover {
+  color: #d4af37;
+}
