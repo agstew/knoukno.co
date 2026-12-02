@@ -18,6 +18,7 @@ export default function RegisterPage() {
   const [cancelled, setCancelled] = useState(false)
   const [planName, setPlanName] = useState('Pro-Bonus')
   const paidPlans = pricePlans.filter((plan) => plan.name !== 'Free')
+  const displayPlanName = (name) => name.replace('-', ' ')
   async function check() {
     setBusy(true); setError('')
     try {
@@ -58,17 +59,17 @@ export default function RegisterPage() {
     catch (err) { setError(err.message); setBusy(false) }
   }
   const selectedPlan = paidPlans.find((plan) => plan.name === planName) || paidPlans[paidPlans.length - 1]
-  return <AuthShell eyebrow="Payment before registration" title={state === 'paid' ? 'Finish your account.' : `Start with ${selectedPlan.name}.`} description="Choose a plan, complete your payment with PayPal, then create your Kno U Kno account.">
+  return <AuthShell eyebrow="Payment before registration" title={state === 'paid' ? 'Finish your account.' : `Start with ${displayPlanName(selectedPlan.name)}.`} description="Choose a plan, complete your payment with PayPal, then create your Kno U Kno account.">
     {state !== 'paid' && state !== 'registered' && <fieldset className="new-plan-options">
       <legend>Choose your plan</legend>
       {paidPlans.map((plan) => <label key={plan.name} className={planName === plan.name ? 'new-plan-option is-selected' : 'new-plan-option'}>
         <input type="radio" name="plan" value={plan.name} checked={planName === plan.name} onChange={() => setPlanName(plan.name)} disabled={busy || state === 'pending'} />
-        <span><strong>{plan.name}</strong><small>{plan.questions}</small></span>
+        <span><strong>{displayPlanName(plan.name)}</strong><small>{plan.questions}</small></span>
         <b>{plan.firstPayment || plan.price} <em>{plan.period === 'Yearly' ? '/ year' : '/ month'}</em></b>
       </label>)}
     </fieldset>}
-    {selectedPlan && <section aria-label={`${selectedPlan.name} plan`} className="new-selected-plan">
-      <h2>{selectedPlan.name}</h2>
+    {selectedPlan && <section aria-label={`${displayPlanName(selectedPlan.name)} plan`} className="new-selected-plan">
+      <h2>{displayPlanName(selectedPlan.name)}</h2>
       <p><strong>{selectedPlan.firstPayment || selectedPlan.price} USD {selectedPlan.period === 'Yearly' ? 'per year' : 'per month'}</strong></p>
       {selectedPlan.setupFee && <p>{selectedPlan.setupFee === '$0.00' ? 'No setup fee.' : `One-time setup fee: ${selectedPlan.setupFee}.`}</p>}
       <p>Renews {selectedPlan.period === 'Yearly' ? 'yearly' : 'monthly'} until canceled. Manage or cancel your subscription in your PayPal account.</p>
