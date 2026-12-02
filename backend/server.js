@@ -23,9 +23,26 @@ if (process.env.NODE_ENV === 'production' && (!process.env.MONGO_URI || !process
   throw new Error('Production requires MONGO_URI and a JWT_SECRET of at least 32 characters.');
 }
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://www.paypal.com', 'https://*.paypal.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://www.paypal.com', 'https://*.paypal.com', 'https://images.unsplash.com'],
+      connectSrc: ["'self'", 'https://api-m.paypal.com', 'https://api-m.sandbox.paypal.com'],
+      frameSrc: ["'self'", 'https://www.paypal.com', 'https://*.paypal.com'],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"]
+    }
+  }
+}));
+app.use(require('./middleware/canonical-host'));
 // CLIENT_URL may be a single origin or a comma-separated list (e.g. multiple custom domains on one Railway service)
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
+const allowedOrigins = (process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? 'https://www.knoukno.co' : 'http://localhost:3000'))
   .split(',')
   .map(o => o.trim())
   .filter(Boolean);

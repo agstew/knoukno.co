@@ -9,13 +9,19 @@ services:
       NODE_ENV: production
       PORT: 5000
       MONGODB_URI: mongodb://mongo:27017/knoukno
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/knoukno}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (min 32 chars)}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:5000}
+      CLIENT_URL: ${CLIENT_URL:-https://www.knoukno.co}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM: ${RESEND_FROM:-Kno U Kno <hello@knoukno.co>}
+      EMAIL_FROM: ${EMAIL_FROM:-onboarding@resend.dev}
       PAYPAL_LIVE_CLIENT_ID: ${PAYPAL_LIVE_CLIENT_ID:-}
       PAYPAL_LIVE_CLIENT_SECRET: ${PAYPAL_LIVE_CLIENT_SECRET:-}
       PAYPAL_LIVE_PRO_BONUS_PLAN_ID: ${PAYPAL_LIVE_PRO_BONUS_PLAN_ID:-P-5DJ67472415165012NMELMCI}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
+      PAYPAL_ENVIRONMENT: ${PAYPAL_ENVIRONMENT:-live}
     depends_on:
       mongo:
         condition: service_healthy

@@ -5,6 +5,7 @@ import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import './styles/global.css';
 import './styles/live.css';
+import './styles/polish.css';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

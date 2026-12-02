@@ -14,12 +14,16 @@ const userSchema = new mongoose.Schema({
   id: { type: String, default: uuidv4 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true, minlength: 6 },
+  // Existing accounts store their bcrypt hash under passwordHash.
+  passwordHash: { type: String, select: false },
   name: { type: String, required: true, trim: true },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   tier: { type: String, enum: ['free', 'members', 'pro'], default: 'free' },
   tierExpiry: { type: Date },
   bonusQuestions: { type: Number, default: 0 },
   stripeCustomerId: { type: String },
+  paypalCaptureIds: { type: [String], default: [] },
+  paypalSubscriptionId: { type: String },
   resetPasswordToken: { type: String },
   resetPasswordExpire: { type: Date },
   createdAt: { type: Date, default: Date.now },
@@ -36,7 +40,9 @@ userSchema.pre('save', async function (next) {
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
-  return bcrypt.compare(candidatePassword, this.password);
+  const hash = this.password || this.passwordHash;
+  if (typeof candidatePassword !== 'string' || typeof hash !== 'string') return false;
+  return bcrypt.compare(candidatePassword, hash);
 };
 
 module.exports = mongoose.model('User', userSchema);

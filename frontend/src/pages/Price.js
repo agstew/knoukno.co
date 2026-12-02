@@ -8,6 +8,8 @@ export default function Price() {
   const [checkoutLoading, setCheckoutLoading] = useState("");
   const [message, setMessage] = useState("");
   const [mockTier, setMockTier] = useState("");
+  const [paypalConfig, setPaypalConfig] = useState(null);
+  const [paypalReady, setPaypalReady] = useState(false);
   const { isAuthenticated } = useAuth();
   const location = useLocation();
 
@@ -25,6 +27,84 @@ export default function Price() {
     }
     fetchPrices();
   }, [location.search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/payment/paypal-config")
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((config) => {
+        if (cancelled || !config) return;
+        setPaypalConfig(config);
+        const existing = document.getElementById("paypal-sdk");
+        if (existing) {
+          setPaypalReady(Boolean(window.paypal));
+          return;
+        }
+        const script = document.createElement("script");
+        script.id = "paypal-sdk";
+        script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(config.clientId)}&currency=${config.currency || "USD"}&intent=subscription&vault=true&components=buttons`;
+        script.async = true;
+        script.onload = () => setPaypalReady(Boolean(window.paypal));
+        script.onerror = () => setMessage("PayPal could not be loaded. Please try again.");
+        document.body.appendChild(script);
+      })
+      .catch(() => setMessage("Could not load PayPal configuration."));
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!paypalReady || !window.paypal || !isAuthenticated) return;
+    const containers = document.querySelectorAll("[data-paypal-tier]");
+    containers.forEach((container) => {
+      const planId = container.dataset.paypalTier;
+      if (container.childElementCount > 0) return;
+      window.paypal.Buttons({
+        style: { layout: "vertical", color: "gold", shape: "rect", label: "paypal" },
+        createSubscription: async () => {
+          const token = localStorage.getItem("token");
+          const res = await fetch("/api/payment/paypal/subscriptions", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ planId })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.id) throw new Error(data.message || "Could not create PayPal order.");
+          return data.id;
+        },
+        onApprove: async (data) => {
+          setCheckoutLoading(planId);
+          const token = localStorage.getItem("token");
+          try {
+            const res = await fetch(`/api/payment/paypal/subscriptions/${encodeURIComponent(data.subscriptionID)}/activate`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+              }
+            });
+            const result = await res.json();
+            if (!res.ok) {
+              setMessage(result.message || "PayPal payment could not be completed.");
+              return;
+            }
+            window.location.href = "/dashboard?payment=success";
+          } catch (err) {
+            setMessage("Network error while completing PayPal payment.");
+          } finally {
+            setCheckoutLoading("");
+          }
+        },
+        onCancel: () => setMessage("Payment was cancelled. You can try again below."),
+        onError: () => setMessage("PayPal checkout failed. Please try again.")
+      }).render(container);
+    });
+  }, [paypalReady, isAuthenticated, paypalConfig, prices]);
 
   const fetchPrices = async () => {
     try {
@@ -107,6 +187,7 @@ export default function Price() {
     return acc;
   }, {});
   const checkoutAvailable = prices.some((plan) => plan.checkoutAvailable);
+  const paypalAvailable = Boolean(paypalConfig && paypalReady);
 
   const plans = [
     {
@@ -126,12 +207,13 @@ export default function Price() {
     {
       id: "members",
       name: "Members Tier",
+      paypalPlanId: "P-7CN14756J9133010PNMELMCA",
       display: paidPlansById.members?.display || "$39.00",
       original: paidPlansById.members?.original || "$49.00",
       discount: "20% off (Save $10.00)",
       questions: paidPlansById.members?.questions || 50,
       questionSummary: "50 questions",
-      durationText: "one-time access",
+      durationText: "recurring subscription",
       features: [
         "50 questions",
         "Print page access",
@@ -144,12 +226,13 @@ export default function Price() {
     {
       id: "pro",
       name: "Pro Tier",
+      paypalPlanId: "P-6DA35285H0821043LNMELMCI",
       display: paidPlansById.pro?.display || "$436.00",
       original: paidPlansById.pro?.original || "$675.00",
       discount: "35% off (Save $235.00)",
       questions: paidPlansById.pro?.questions || 75,
       questionSummary: "75 questions",
-      durationText: "one-time access",
+      durationText: "recurring subscription",
       features: [
         "75 questions",
         "Print page access",
@@ -159,13 +242,47 @@ export default function Price() {
         "Average page access",
       ],
     },
+    {
+      id: "memberBonus",
+      name: "Member Bonus",
+      paypalPlanId: "P-6PX161645D443102SNMELMCI",
+      display: "Member + 100",
+      original: null,
+      discount: null,
+      questions: 150,
+      questionSummary: "150 questions",
+      durationText: "monthly subscription",
+      features: [
+        "Member access",
+        "100 bonus questions",
+        "Print, save, grade, and rate",
+        "Average page access",
+      ],
+    },
+    {
+      id: "proBonus",
+      name: "Pro Bonus",
+      paypalPlanId: "P-5DJ67472415165012NMELMCI",
+      display: "Pro + 100",
+      original: null,
+      discount: null,
+      questions: 175,
+      questionSummary: "175 questions",
+      durationText: "monthly subscription",
+      features: [
+        "Pro access",
+        "100 bonus questions",
+        "Print, save, grade, and rate",
+        "Average page access",
+      ],
+    },
   ];
 
   return (
     <div className="pricing-section">
-      <h2>Simple, One-Time Pricing</h2>
+      <h2>Choose a plan that fits</h2>
       <p className="subtitle">
-        Pay once. Access forever. No subscriptions, no renewals.
+        Start small, unlock more questions, and build a business plan with answers that stay yours.
       </p>
       {!checkoutAvailable && !loading && <p className="subtitle" role="status">Paid checkout is currently unavailable. You can still start free.</p>}
 
@@ -200,9 +317,9 @@ export default function Price() {
         {plans.map((plan, idx) => (
           <div
             key={plan.id}
-            className={`pricing-card${idx === 1 ? " featured" : ""}`}
+            className={`pricing-card${plan.id === "pro" ? " featured" : ""}`}
           >
-            {idx === 1 && <div className="pricing-badge">Most Popular</div>}
+            {plan.id === "pro" && <div className="pricing-badge">Most popular</div>}
             <h3>{plan.name}</h3>
             <div
               style={{
@@ -242,15 +359,25 @@ export default function Price() {
               </Link>
             ) : (
               <div style={{ display: 'grid', gap: '0.55rem' }}>
-                <button
-                  className="btn btn-primary btn-block"
-                  onClick={() => handleCheckout(plan.id)}
-                  disabled={checkoutLoading === plan.id || !checkoutAvailable}
-                >
-                  {checkoutLoading === plan.id
-                    ? "Redirecting…"
-                    : checkoutAvailable ? `Buy ${plan.name} with Stripe` : 'Purchases unavailable'}
-                </button>
+                {paypalAvailable ? (
+                  isAuthenticated ? (
+                    <div data-paypal-tier={plan.paypalPlanId} style={{ minHeight: "45px" }} />
+                  ) : (
+                    <Link to="/register" className="btn btn-primary btn-block">
+                      Register to pay with PayPal
+                    </Link>
+                  )
+                ) : (
+                  <button
+                    className="btn btn-primary btn-block"
+                    onClick={() => handleCheckout(plan.id)}
+                    disabled={checkoutLoading === plan.id || !checkoutAvailable}
+                  >
+                    {checkoutLoading === plan.id
+                      ? "Redirecting…"
+                      : checkoutAvailable ? `Buy ${plan.name} with Stripe` : 'Purchases unavailable'}
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -278,8 +405,8 @@ export default function Price() {
             <tr>
               <td>Access Period</td>
               <td>3 days</td>
-              <td>Lifetime</td>
-              <td>Lifetime</td>
+              <td>Monthly</td>
+              <td>Monthly</td>
             </tr>
             <tr>
               <td>Save Answers</td>
@@ -339,11 +466,11 @@ export default function Price() {
         {[
           {
             q: "Is this a subscription?",
-            a: "No. Kno U Kno uses one-time pricing. Pay once and access your questions forever.",
+            a: "Paid plans are monthly PayPal subscriptions. You can cancel through your PayPal account.",
           },
           {
             q: "What happens after the free trial?",
-            a: "After 3 days, free trial access expires. Your account remains and you can upgrade to continue.",
+            a: "After 3 days, free trial access expires. Your account remains and you can choose a paid plan to continue.",
           },
           {
             q: "Can I get a refund?",

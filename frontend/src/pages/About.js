@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 
 export default function About() {
   return (
-    <div className="page">
-      <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-        <h1 style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--color-dark)', marginBottom: '0.5rem' }}>
-          About Kno U Kno
+    <div className="page about-page">
+      <div className="about-inner">
+        <p className="about-eyebrow">About Kno U Kno</p>
+        <h1>
+          Better businesses begin with better questions.
         </h1>
-        <p style={{ fontSize: '1.1rem', color: 'var(--color-text-light)', marginBottom: '2.5rem' }}>
+        <p className="about-lead">
           Business intelligence through deep self-examination.
         </p>
 
@@ -75,8 +76,8 @@ export default function About() {
           </div>
           <div style={{ lineHeight: 1.8, color: 'var(--color-text)' }}>
             <p><strong>Free Trial (3 days):</strong> Access 5 foundational questions to experience the platform.</p>
-            <p style={{ marginTop: '0.5rem' }}><strong>Members ($39):</strong> Unlock 50 questions across all business categories. One-time payment.</p>
-            <p style={{ marginTop: '0.5rem' }}><strong>Pro ($436):</strong> Full access to all 75 questions — our complete business knowledge curriculum. One-time payment.</p>
+            <p style={{ marginTop: '0.5rem' }}><strong>Members:</strong> Unlock 50 questions across all business categories with a monthly PayPal subscription.</p>
+            <p style={{ marginTop: '0.5rem' }}><strong>Pro:</strong> Full access to all 75 questions — our complete business knowledge curriculum — with a monthly PayPal subscription.</p>
           </div>
         </div>
 
