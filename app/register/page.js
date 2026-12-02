@@ -76,6 +76,23 @@ export default function RegisterPage() {
     try { await registerUser({ fullName, email, password }); router.push('/business') }
     catch (err) { setError(err.message); setBusy(false) }
   }
+  async function startOver() {
+    setBusy(true); setError('')
+    try {
+      const response = await fetch('/api/checkout', { method: 'DELETE', cache: 'no-store' })
+      const data = await response.json()
+      if (!response.ok) {
+        if (data.state === 'paid') setState('paid')
+        throw new Error(data.error || 'Could not reset checkout.')
+      }
+      setState('new')
+      setCancelled(false)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
   const selectedPlan = paidPlans.find((plan) => plan.name === planName) || paidPlans[paidPlans.length - 1]
   return <AuthShell eyebrow="Payment before registration" title={state === 'paid' ? 'Finish your account.' : `Start with ${displayPlanName(selectedPlan.name)}.`} description="Choose a plan, complete your payment with PayPal, then create your Kno U Kno account.">
     {state !== 'paid' && state !== 'registered' && <fieldset className="new-plan-options">
@@ -116,7 +133,10 @@ export default function RegisterPage() {
       <button className="new-button" disabled={busy}>{busy ? 'Creating account…' : 'Create my account'}</button>
     </form></>}
     {state === 'registered' && <p role="status">Your account has already been created. Log in to continue.</p>}
-    {['pending', 'verification-error'].includes(state) && <button className="new-button" type="button" onClick={check} disabled={busy}>Check payment status</button>}
+    {['pending', 'verification-error'].includes(state) && <div className="new-actions" style={{ marginTop: 14 }}>
+      <button className="new-button" type="button" onClick={check} disabled={busy}>Check payment status</button>
+      {state === 'pending' && <button className="new-text-link" type="button" onClick={startOver} disabled={busy} style={{ background: 'none', border: 0, cursor: 'pointer' }}>Change plan or email</button>}
+    </div>}
     <p className="new-auth-switch">Already registered? <Link href="/login">Log in</Link></p>
     <p className="new-small">Paid but unable to finish? <a href="mailto:knoukno006@gmail.com">Contact us</a>. Do not pay again.</p>
   </AuthShell>
