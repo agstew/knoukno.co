@@ -62,11 +62,17 @@ export default function RegisterPage() {
   return <AuthShell eyebrow="Payment before registration" title={state === 'paid' ? 'Finish your account.' : `Start with ${displayPlanName(selectedPlan.name)}.`} description="Choose a plan, complete your payment with PayPal, then create your Kno U Kno account.">
     {state !== 'paid' && state !== 'registered' && <fieldset className="new-plan-options">
       <legend>Choose your plan</legend>
-      {paidPlans.map((plan) => <label key={plan.name} className={planName === plan.name ? 'new-plan-option is-selected' : 'new-plan-option'}>
-        <input type="radio" name="plan" value={plan.name} checked={planName === plan.name} onChange={() => setPlanName(plan.name)} disabled={busy || state === 'pending'} />
+      {paidPlans.map((plan) => <button
+        type="button"
+        key={plan.name}
+        className={planName === plan.name ? 'new-plan-option is-selected' : 'new-plan-option'}
+        aria-pressed={planName === plan.name}
+        onClick={() => setPlanName(plan.name)}
+        disabled={busy || state === 'pending'}
+      >
         <span><strong>{displayPlanName(plan.name)}</strong><small>{plan.questions}</small></span>
         <b>{plan.firstPayment || plan.price} <em>{plan.period === 'Yearly' ? '/ year' : '/ month'}</em></b>
-      </label>)}
+      </button>)}
     </fieldset>}
     {selectedPlan && <section aria-label={`${displayPlanName(selectedPlan.name)} plan`} className="new-selected-plan">
       <h2>{displayPlanName(selectedPlan.name)}</h2>
