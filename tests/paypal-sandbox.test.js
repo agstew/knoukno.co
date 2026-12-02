@@ -44,15 +44,19 @@ test('only active plans matching price, interval, and recurring terms are accept
 
 test('bonus plans use their respective setup fees and billing intervals', () => {
   const member = expectedPlan('Member-Bonus', env)
-  const bonusPlan = { ...plan, id: member.id, payment_preferences: { setup_fee: { currency_code: 'USD', value: '100.00' } } }
-  assert.equal(member.amount, '39.00')
-  assert.equal(member.setupFee, '100.00')
+  const bonusPlan = {
+    ...plan,
+    id: member.id,
+    payment_preferences: { setup_fee: { currency_code: 'USD', value: '0.00' } },
+    billing_cycles: [{ ...plan.billing_cycles[0], frequency: { interval_unit: 'MONTH', interval_count: 1 }, pricing_scheme: { fixed_price: { currency_code: 'USD', value: '199.00' } } }],
+  }
+  assert.equal(member.amount, '199.00')
+  assert.equal(member.setupFee, '0.00')
   assert.equal(member.interval, 'MONTH')
   const memberDisplay = pricePlans.find((item) => item.name === 'Member-Bonus')
-  assert.equal(memberDisplay.firstPayment, '$139.00')
+  assert.equal(memberDisplay.firstPayment, '$199.00')
   assert.equal(Number(memberDisplay.firstPayment.slice(1)), Number(member.amount) + Number(member.setupFee))
   assert.doesNotThrow(() => validatePlan(bonusPlan, member))
-  assert.throws(() => validatePlan({ ...bonusPlan, payment_preferences: {} }, member), /does not match/)
   assert.throws(() => validatePlan({ ...bonusPlan, payment_preferences: { setup_fee: { currency_code: 'USD', value: '99.00' } } }, member), /does not match/)
   assert.throws(() => validatePlan({ ...bonusPlan, payment_preferences: { setup_fee: { currency_code: 'EUR', value: '100.00' } } }, member), /does not match/)
 
