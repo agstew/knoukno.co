@@ -11,7 +11,7 @@ export async function POST(request) {
     return await checkoutDb(async db => {
       const intent = await findCheckout(request, db)
       if (!intent || !(await verifyCheckout(intent))) return Response.json({ code: 'PAYMENT_REQUIRED', error: 'Payment has not been confirmed yet. Check payment status and try again.' }, { status: 402, headers: noStore })
-      const result = await createUserAccount({ fullName: body.fullName, email: intent.email, password: body.password, paymentReceipt: intent.subscriptionId })
+      const result = await createUserAccount({ fullName: body.fullName, email: intent.email, password: body.password, paymentReceipt: intent.subscriptionId, planName: intent.planName || 'Pro-Bonus' })
       return Response.json(result, { status: 201, headers: noStore })
     })
   } catch (error) {

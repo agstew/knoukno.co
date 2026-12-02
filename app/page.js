@@ -3,6 +3,7 @@ import Link from 'next/link'
 import PublicHeader from './components/public-header'
 import PublicFooter from './components/public-footer'
 import QuestionPreview from './components/question-preview'
+import { pricePlans } from '../lib/site-data'
 
 const topics = [
   ['Your starting point', 'Turn an idea into a direction.', 'Work out what you want to offer, the problem it solves, and what makes it worth pursuing.'],
@@ -20,7 +21,7 @@ export default function HomePage() {
       <article><span className="new-step-icon" aria-hidden="true">✓</span><h3>Keep your progress</h3><p>Save your answers, return to review them, and print a copy when you need it.</p></article>
     </div></section>
     <section id="explore" className="new-explore"><div className="new-container"><div className="new-section-heading"><div><p className="new-kicker">Questions for the whole picture</p><h2>A business is more<br />than a good idea.</h2></div><p>Explore the decisions behind it. From your first customer to your next hire, start turning “what if” into “what next.”</p></div><div className="new-topic-grid">{topics.map(([topic,title,description])=><article key={topic}><p className="new-topic-label">{topic}</p><h3>{title}</h3><p>{description}</p></article>)}</div><TrialLink className="new-button">Get started</TrialLink></div></section>
-    <section id="price" className="new-section new-container"><p className="new-kicker">Plans</p><h2>Plan your next step.</h2><p>Pro Bonus is $299 USD per month with no setup fee. Complete payment with PayPal before creating your account.</p><Link className="new-button" href="/register">View Pro Bonus</Link></section>
+    <section id="price" className="new-price-section new-section new-container"><div><p className="new-kicker">Plans</p><h2>Plan your next step.</h2><p>Complete payment with PayPal, then create your Kno U Kno account. Choose the plan that fits your next step.</p></div><div className="new-plan-grid">{pricePlans.filter((plan) => plan.name !== 'Free').map((plan) => <article className="new-price-card" key={plan.name}><div className="new-price-title"><h3>{plan.name}</h3>{plan.highlight && <span>Most popular</span>}</div><p className="new-price-amount">{plan.firstPayment || plan.price}<span>USD / {plan.period.toLowerCase()}</span></p><ul>{plan.features.map((feature) => <li key={feature}>{feature}</li>)}</ul><Link className="new-button" href={`/register?plan=${encodeURIComponent(plan.name)}`}>Pay for {plan.name}</Link></article>)}</div></section>
     <section className="new-faq new-container"><div><p className="new-kicker">A few good questions</p><h2>Before you begin.</h2><p>Still wondering about something?<br /><a href="mailto:knoukno006@gmail.com">Get in touch</a>.</p></div><div>{[
       ['Do I need an existing business?', 'No. You can start with an idea, a business you are planning, or one you already run. Bring your own experience and work through the questions at your pace.'],
       ['Are these answers written for me?', 'The prompts and examples give you a starting point. You write your own answers for your business. The materials are for general learning, not personalized professional advice.']

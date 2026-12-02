@@ -6,6 +6,7 @@ const env = {
   PAYPAL_LIVE_CLIENT_ID: 'client',
   PAYPAL_LIVE_CLIENT_SECRET: 'secret',
   PAYPAL_LIVE_MEMBER_PLAN_ID: 'P-MEMBER123',
+  PAYPAL_LIVE_MEMBER_BONUS_PLAN_ID: 'P-MEMBERBONUS123',
   PAYPAL_LIVE_PRO_PLAN_ID: 'P-PRO123',
 }
 const plan = {
@@ -21,7 +22,7 @@ const plan = {
 
 test('requires live credentials and a valid plan selected by the server', () => {
   assert.throws(() => livePayPalConfig({}), /not configured/)
-  assert.throws(() => expectedLivePlan('Member-Bonus', env), /valid live subscription/)
+  assert.throws(() => expectedLivePlan('Unknown', env), /valid live subscription/)
   assert.throws(() => expectedLivePlan('Member', { ...env, PAYPAL_LIVE_MEMBER_PLAN_ID: '../bad' }), /plan ID/)
   assert.equal(expectedLivePlan('Pro', env).amount, '436.00')
   assert.equal(expectedLivePlan('Pro', env).interval, 'YEAR')
@@ -111,4 +112,22 @@ test('Pro Bonus requires $299 monthly, unlimited cycles, no setup fee and no tax
   assert.throws(() => validateLivePlan({ ...actual, payment_preferences: { setup_fee: { currency_code: 'USD', value: '100.00' } } }, expected), /does not match/)
   assert.throws(() => validateLivePlan({ ...actual, billing_cycles: [{ ...actual.billing_cycles[0], frequency: { interval_unit: 'YEAR', interval_count: 1 } }] }, expected), /does not match/)
   assert.throws(() => validateLivePlan({ ...actual, taxes: { percentage: '5' } }, expected), /does not match/)
+})
+
+test('Member Bonus requires $39 monthly plus a $100 setup fee', () => {
+  const expected = expectedLivePlan('Member-Bonus', {
+    PAYPAL_LIVE_MEMBER_BONUS_PLAN_ID: 'P-MEMBERBONUS123',
+  })
+  assert.equal(expected.amount, '39.00')
+  assert.equal(expected.setupFee, '100.00')
+  assert.equal(expected.firstPayment, '139.00')
+  assert.equal(expected.interval, 'MONTH')
+  const actual = {
+    ...plan,
+    id: expected.id,
+    billing_cycles: [{ ...plan.billing_cycles[0], pricing_scheme: { fixed_price: { currency_code: 'USD', value: '39.00' } } }],
+    payment_preferences: { setup_fee: { currency_code: 'USD', value: '100.00' } },
+  }
+  assert.doesNotThrow(() => validateLivePlan(actual, expected))
+  assert.throws(() => validateLivePlan({ ...actual, payment_preferences: { setup_fee: { currency_code: 'USD', value: '99.00' } } }, expected), /does not match/)
 })

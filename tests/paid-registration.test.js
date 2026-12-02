@@ -12,6 +12,12 @@ test('only a completed payment for the bound subscription unlocks registration',
   assert.equal(paidSubscription(subscription, [], intent, expected), false)
   for (const change of [{ status: 'PENDING' }, { status: 'REFUNDED' }, { time: '2024-01-01' }, { id: '' }, { amount_with_breakdown: { gross_amount: { currency_code: 'USD', value: '1.00' } } }, { amount_with_breakdown: { gross_amount: { currency_code: 'EUR', value: '299.00' } } }]) assert.equal(paidSubscription(subscription, [{ ...payment, ...change }], intent, expected), false)
 })
+test('Member Bonus verification accepts the $139 initial setup payment', () => {
+  const memberBonusExpected = { id: 'P-MEMBER-BONUS', amount: '39.00', firstPayment: '139.00' }
+  const memberBonusSubscription = { id: 'I-TEST', plan_id: 'P-MEMBER-BONUS', custom_id: 'intent', status: 'ACTIVE' }
+  const memberBonusPayment = { ...payment, amount_with_breakdown: { gross_amount: { currency_code: 'USD', value: '139.00' } } }
+  assert.equal(paidSubscription(memberBonusSubscription, [memberBonusPayment], intent, memberBonusExpected), true)
+})
 test('approval redirects only go to PayPal', () => {
   assert.equal(approvalUrl({ links: [{ rel: 'approve', href: 'https://www.paypal.com/checkoutnow?token=test' }] }), 'https://www.paypal.com/checkoutnow?token=test')
   for (const href of ['https://evil.test/', 'http://www.paypal.com/', 'https://www.paypal.com@evil.test/']) assert.throws(() => approvalUrl({ links: [{ rel: 'approve', href }] }))

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import AuthShell from '../components/auth-shell'
 import PasswordField from '../components/password-field'
 import { registerUser } from '../../lib/auth-client'
+import { pricePlans } from '../../lib/site-data'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -15,6 +16,8 @@ export default function RegisterPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [cancelled, setCancelled] = useState(false)
+  const [planName, setPlanName] = useState('Pro-Bonus')
+  const paidPlans = pricePlans.filter((plan) => plan.name !== 'Free')
   async function check() {
     setBusy(true); setError('')
     try {
@@ -23,15 +26,22 @@ export default function RegisterPage() {
       if (!response.ok) throw new Error(data.error)
       setState(data.state)
       if (data.email) setEmail(data.email)
+      if (data.planName) setPlanName(data.planName)
     } catch (err) { setError(err.message); setState('verification-error') }
     finally { setBusy(false) }
   }
-  useEffect(() => { setCancelled(new URLSearchParams(window.location.search).get('payment') === 'cancelled'); check() }, [])
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const requestedPlan = params.get('plan')
+    if (['Member', 'Member-Bonus', 'Pro', 'Pro-Bonus'].includes(requestedPlan)) setPlanName(requestedPlan)
+    setCancelled(params.get('payment') === 'cancelled')
+    check()
+  }, [])
   async function pay(event) {
     event.preventDefault(); setBusy(true); setError('')
     try {
       for (let attempt = 0; attempt < 2; attempt++) {
-        const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+        const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, planName }) })
         const data = await response.json()
         if (!response.ok) throw new Error(data.error)
         if (data.retry) continue
@@ -47,8 +57,22 @@ export default function RegisterPage() {
     try { await registerUser({ fullName, email, password }); router.push('/business') }
     catch (err) { setError(err.message); setBusy(false) }
   }
-  return <AuthShell eyebrow="Payment before registration" title={state === 'paid' ? 'Finish your account.' : 'Start with Pro Bonus.'} description="Complete your payment with PayPal, then create your Kno U Kno account.">
-    <section aria-label="Pro Bonus plan"><h2>Pro Bonus</h2><p><strong>$299.00 USD per month</strong></p><p>No setup fee. Renews monthly until canceled. Manage or cancel your subscription in your PayPal account.</p></section>
+  const selectedPlan = paidPlans.find((plan) => plan.name === planName) || paidPlans[paidPlans.length - 1]
+  return <AuthShell eyebrow="Payment before registration" title={state === 'paid' ? 'Finish your account.' : `Start with ${selectedPlan.name}.`} description="Choose a plan, complete your payment with PayPal, then create your Kno U Kno account.">
+    {state !== 'paid' && state !== 'registered' && <fieldset className="new-plan-options">
+      <legend>Choose your plan</legend>
+      {paidPlans.map((plan) => <label key={plan.name} className={planName === plan.name ? 'new-plan-option is-selected' : 'new-plan-option'}>
+        <input type="radio" name="plan" value={plan.name} checked={planName === plan.name} onChange={() => setPlanName(plan.name)} disabled={busy || state === 'pending'} />
+        <span><strong>{plan.name}</strong><small>{plan.questions}</small></span>
+        <b>{plan.firstPayment || plan.price} <em>{plan.period === 'Yearly' ? '/ year' : '/ month'}</em></b>
+      </label>)}
+    </fieldset>}
+    {selectedPlan && <section aria-label={`${selectedPlan.name} plan`} className="new-selected-plan">
+      <h2>{selectedPlan.name}</h2>
+      <p><strong>{selectedPlan.firstPayment || selectedPlan.price} USD {selectedPlan.period === 'Yearly' ? 'per year' : 'per month'}</strong></p>
+      {selectedPlan.setupFee && <p>{selectedPlan.setupFee === '$0.00' ? 'No setup fee.' : `One-time setup fee: ${selectedPlan.setupFee}.`}</p>}
+      <p>Renews {selectedPlan.period === 'Yearly' ? 'yearly' : 'monthly'} until canceled. Manage or cancel your subscription in your PayPal account.</p>
+    </section>}
     {state === 'loading' && <p role="status">Checking checkout status…</p>}
     {cancelled && state !== 'paid' && <p role="status">You returned from checkout. Check payment status if you already approved payment.</p>}
     {error && <p role="alert" className="new-form-error">{error}</p>}
