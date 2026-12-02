@@ -4,11 +4,12 @@ import { sameQuestions, sampleQuestions, validSampleSetId } from '../lib/persona
 import { aiQuestions } from '../lib/site-data.js'
 
 test('new sample sets contain five existing questions without mutating them', () => {
+  const originalCount = aiQuestions.length
   const questions = sampleQuestions()
   assert.deepEqual(questions, aiQuestions.slice(0, 5))
   assert.equal(questions.length, 5)
   questions.pop()
-  assert.equal(aiQuestions.length, 20)
+  assert.equal(aiQuestions.length, originalCount)
 })
 
 test('sample set identifiers must be version 4 UUIDs', () => {

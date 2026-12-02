@@ -52,13 +52,23 @@ test('ranking drafts retain their order and include newly saved answers', () => 
 })
 
 test('every prepared question has a corresponding example', () => {
-  assert.equal(aiQuestions.length, 20)
+  assert.equal(aiQuestions.length, 50)
   assert.equal(aiExamples.length, aiQuestions.length)
   for (let index = 0; index < aiQuestions.length; index += 1) {
     assert.equal(questionAt(index).question, aiQuestions[index])
     assert.ok(questionAt(index).example?.trim(), `Missing example for question ${index + 1}`)
   }
   assert.equal(questionAt(aiQuestions.length).example, null)
+})
+
+test('new questions can be answered without changing previously saved question indexes', () => {
+  const business = { answers: [{ questionIndex: 19, text: 'Previous answer', grade: 'A' }] }
+  business.answers = saveAnswer(business, { questionIndex: 49, text: 'New answer' })
+  assert.deepEqual(business.answers, [
+    { questionIndex: 19, text: 'Previous answer', grade: 'A' },
+    { questionIndex: 49, text: 'New answer', grade: null },
+  ])
+  assert.throws(() => saveAnswer(business, { questionIndex: 50, text: 'Out of range' }), /Invalid question/)
 })
 
 test('question pagination shows groups of five including a partial final group', () => {
