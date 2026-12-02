@@ -272,7 +272,6 @@ export default function BusinessPage() {
         <p>Answers are listed in saved ranking order. Ungraded answers are excluded from the total and average.</p>
         {business.answers.length === 0 ? <p>No saved answers yet.</p> : <ol>
           {business.answers.map((answer) => <li key={answer.questionIndex}>
-            <h3>Question {answer.questionIndex + 1}: {questionAt(answer.questionIndex).question}</h3>
             <p className="business-print-answer">{answer.text}</p>
             <p>Grade: {answer.grade ? `${answer.grade} = ${gradePoints[answer.grade]}` : 'Not graded'}</p>
           </li>)}

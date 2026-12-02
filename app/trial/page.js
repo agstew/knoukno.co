@@ -131,9 +131,7 @@ export default function FreeTrialPage() {
     {trial && <section className="business-print-report" aria-label="Saved trial answers">
       <h1>{trial.title}</h1>
       <h2>Saved trial answers</h2>
-      <ol>{trial.questions.map((question, itemIndex) => <li key={itemIndex}>
-        <h3>{question.question}</h3>
-        <p>{question.example}</p>
+      <ol>{trial.questions.map((_, itemIndex) => <li key={itemIndex}>
         <p className="business-print-answer">{trial.answers?.[itemIndex] || 'No saved answer.'}</p>
       </li>)}</ol>
     </section>}
