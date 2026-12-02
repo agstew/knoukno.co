@@ -9,3 +9,10 @@ Dockerfile
 .dockerignore
 README.md
 .vscode
+
+**/.env
+**/.env.*
+**/node_modules
+reports
+recolor.py
+update-auth.py

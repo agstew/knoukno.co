@@ -8,11 +8,14 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5000
-      MONGO_URI: mongodb://mongo:27017/knoukno
+      MONGODB_URI: mongodb://mongo:27017/knoukno
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (min 32 chars)}
-      CLIENT_URL: ${CLIENT_URL:-http://localhost:5000}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:5000}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-onboarding@resend.dev}
+      RESEND_FROM: ${RESEND_FROM:-Kno U Kno <hello@knoukno.co>}
+      PAYPAL_LIVE_CLIENT_ID: ${PAYPAL_LIVE_CLIENT_ID:-}
+      PAYPAL_LIVE_CLIENT_SECRET: ${PAYPAL_LIVE_CLIENT_SECRET:-}
+      PAYPAL_LIVE_PRO_BONUS_PLAN_ID: ${PAYPAL_LIVE_PRO_BONUS_PLAN_ID:-P-5DJ67472415165012NMELMCI}
     depends_on:
       mongo:
         condition: service_healthy
@@ -26,8 +29,6 @@ services:
     image: mongo:7
     volumes:
       - mongo_data:/data/db
-    ports:
-      - "27017:27017"
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s
