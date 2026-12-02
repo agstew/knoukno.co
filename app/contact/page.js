@@ -45,6 +45,6 @@ export default function ContactPage() {
       {notice && <p role="status" className="kk-alert-status">{notice}</p>}
       <button className="kk-btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send message'}</button>
     </form>
-    <p className="kk-auth-switch">You can also email <a href="mailto:knoukno006@gmail.com">knoukno006@gmail.com</a>.</p>
+    <p className="kk-auth-switch">You can also email <a href="mailto:knoukno@knoukno.co">knoukno@knoukno.co</a>.</p>
   </AuthShell>
 }

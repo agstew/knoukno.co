@@ -19,7 +19,7 @@ test('contact form submits a message to the business with the visitor as reply-t
   })
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('Cache-Control'), 'no-store')
-  assert.equal(sent.to, 'knoukno006@gmail.com')
+  assert.equal(sent.to, 'knoukno@knoukno.co')
   assert.equal(sent.replyTo, 'person@example.com')
   assert.equal(sent.text, 'Need help')
 })
