@@ -21,15 +21,20 @@ export default function RegisterPage() {
   const displayPlanName = (name) => name.replace('-', ' ')
   async function check() {
     setBusy(true); setError('')
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 25000)
     try {
-      const response = await fetch('/api/checkout', { cache: 'no-store' })
+      const response = await fetch('/api/checkout', { cache: 'no-store', signal: controller.signal })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error)
       setState(data.state)
       if (data.email) setEmail(data.email)
       if (data.planName) setPlanName(data.planName)
-    } catch (err) { setError(err.message); setState('verification-error') }
-    finally { setBusy(false) }
+    } catch (err) {
+      setError(err.name === 'AbortError' ? 'Payment status timed out. Check again or contact us—do not pay twice.' : err.message)
+      setState('verification-error')
+    }
+    finally { clearTimeout(timeout); setBusy(false) }
   }
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -40,9 +45,17 @@ export default function RegisterPage() {
   }, [])
   async function pay(event) {
     event.preventDefault(); setBusy(true); setError('')
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 25000)
     try {
       for (let attempt = 0; attempt < 2; attempt++) {
-        const response = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, planName }) })
+        const response = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, planName }),
+          cache: 'no-store',
+          signal: controller.signal,
+        })
         const data = await response.json()
         if (!response.ok) throw new Error(data.error)
         if (data.retry) continue
@@ -51,7 +64,12 @@ export default function RegisterPage() {
         window.location.assign(url.href); return
       }
       throw new Error('Please allow cookies, then retry checkout.')
-    } catch (err) { setError(err.message); setBusy(false) }
+    } catch (err) {
+      setError(err.name === 'AbortError' ? 'Checkout timed out. Please retry—do not pay twice.' : err.message)
+    } finally {
+      clearTimeout(timeout)
+      setBusy(false)
+    }
   }
   async function register(event) {
     event.preventDefault(); setBusy(true); setError('')
