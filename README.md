@@ -4,9 +4,9 @@ Premium business-learning platform built with Next.js, local auth, and Railway-r
 
 ## Implementation status
 
-The free trial can be started once per account from the pricing page. It provides five prepared question-example pairs and accepts saved answers for three days from the moment the user starts it. After expiry, users can view and print saved answers but cannot edit them. This is separate from the existing sample dashboard; it does not generate AI questions. Paid checkout buttons remain disabled. The Next.js application does not yet implement recurring PayPal subscriptions, AI generation and grading, or scheduled email sequences.
+New free trials are disabled. Existing trial holders can continue to view their saved work and edit it until their trial expires; after expiry, they can view and print their answers but cannot edit them.
 
-Signed-in users can open **Business titles** from the admin page to create personal titles, answer sample questions one at a time, assign grades on the Grade page, reorder answers, and view grade totals and averages. Answers, grades, and rankings are saved in MongoDB. Ungraded answers remain visible and are excluded from grade totals and averages until graded. Each of the 20 prepared sample questions has an example.
+Signed-in users can open **Business titles** from the admin page to create personal titles, answer sample questions one at a time, assign grades on the Grade page, reorder answers, and view grade totals and averages. Answers, grades, and rankings are saved in MongoDB. Ungraded answers remain visible and are excluded from grade totals and averages until graded. Each of the 50 prepared sample questions has an example.
 
 The Questions view displays numbered navigation in groups of five, alongside Previous and Next. Save an answer before changing questions.
 
@@ -14,7 +14,7 @@ On the admin page, **Generate question set** creates a personal draft containing
 
 On the Rated page, changes to answer order are drafts until **Save ranking** is selected. Drafts remain while navigating between dashboard views but are lost on reload or logout.
 
-The business dashboard's **Print saved answers** button opens the browser print dialog for a report containing saved answers in saved ranking order, grades, total, and average. Unsaved answer edits and ranking drafts are not included. The browser can also save the report as a PDF.
+The business dashboard's **Print saved answers** button opens the browser print dialog for a report containing saved answers in saved ranking order, grades, total, and average, without questions or examples. Unsaved answer edits and ranking drafts are not included. The browser can also save the report as a PDF.
 
 Planned paid plan question limits apply to the entire subscription. Member is $39 per month, Pro is $436 per year, and Pro-Bonus is $436 per year. Each bonus option adds 100 questions for a one-time $100 charge in addition to its recurring plan price. Member-Bonus is $139 for the first payment ($39 plus the one-time bonus), then $39 per month.
 

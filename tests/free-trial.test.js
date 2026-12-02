@@ -26,16 +26,12 @@ test('trial answers accept only five valid indexes and nonempty bounded text', (
   }
 })
 
-test('trial starts once per user, isolates answers, and blocks writes after expiry', async () => {
-  const docs = new Map()
+test('new trials are disabled while existing trial answers remain accessible', async () => {
+  const docs = new Map([['one', newFreeTrial('one', 'Shop', new Date('2026-01-01T00:00:00Z'))]])
   const collection = {
     findOne: async ({ _id }) => docs.get(_id) || null,
     updateOne: async (filter, update) => {
       const current = docs.get(filter._id)
-      if (update.$setOnInsert) {
-        if (!current) docs.set(filter._id, update.$setOnInsert)
-        return { matchedCount: current ? 1 : 0 }
-      }
       if (!current || current.expiresAt <= filter.expiresAt.$gt) return { matchedCount: 0 }
       const [key, value] = Object.entries(update.$set)[0]
       current.answers[key.split('.')[1]] = value
@@ -51,17 +47,19 @@ test('trial starts once per user, isolates answers, and blocks writes after expi
   user = null
   assert.equal((await handleFreeTrial(request('GET'), deps)).status, 401)
   user = 'one'
-  const started = await (await handleFreeTrial(request('POST', { title: 'Shop' }), deps)).json()
-  assert.equal(started.trial.title, 'Shop')
+  assert.equal((await handleFreeTrial(request('POST', { title: 'Another' }), deps)).status, 403)
+  assert.equal((await (await handleFreeTrial(request('GET'), deps)).json()).trial.title, 'Shop')
   assert.equal((await handleFreeTrial(request('PATCH', { index: 0, text: 'My answer' }), deps)).status, 200)
   user = 'two'
+  assert.equal((await handleFreeTrial(request('POST', { title: 'New' }), deps)).status, 403)
+  assert.equal(docs.has('two'), false)
   assert.equal((await (await handleFreeTrial(request('GET'), deps)).json()).trial, null)
   assert.equal((await handleFreeTrial(request('PATCH', { index: 0, text: 'Other' }), deps)).status, 403)
   user = 'one'
   now = new Date('2026-01-04T00:00:00Z')
   assert.equal((await handleFreeTrial(request('PATCH', { index: 0, text: 'Late' }), deps)).status, 403)
-  const restarted = await (await handleFreeTrial(request('POST', { title: 'Another' }), deps)).json()
-  assert.equal(restarted.trial.title, 'Shop')
-  assert.equal(restarted.trial.active, false)
-  assert.equal(restarted.trial.answers['0'], 'My answer')
+  const saved = await (await handleFreeTrial(request('GET'), deps)).json()
+  assert.equal(saved.trial.title, 'Shop')
+  assert.equal(saved.trial.active, false)
+  assert.equal(saved.trial.answers['0'], 'My answer')
 })

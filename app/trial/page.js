@@ -12,7 +12,6 @@ export default function FreeTrialPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [trial, setTrial] = useState(null)
-  const [title, setTitle] = useState('')
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState('')
   const [error, setError] = useState('')
@@ -57,21 +56,6 @@ export default function FreeTrialPage() {
     setAnswer(trial?.answers?.[index] || '')
   }, [trial, index])
 
-  async function start(event) {
-    event.preventDefault()
-    setBusy(true)
-    setError('')
-    try {
-      const result = await request('POST', { title })
-      setTrial(result)
-      setNotice(result.active ? 'Your trial is ready. Save each answer before changing questions.' : 'Your trial has already ended.')
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function save(event) {
     event.preventDefault()
     setBusy(true)
@@ -96,17 +80,13 @@ export default function FreeTrialPage() {
 
     <main id="main-content" className="business-workflow">
       <section className="business-card">
-        <h1>Three-day trial</h1>
+        <h1>Existing trial answers</h1>
         {loading ? <p>Loading your trial...</p> : !signedIn ? <>
-          <p>Register or sign in to start your one-time trial of five prepared questions and examples.</p>
-          <div className="kk-actions"><Link className="kk-btn" href="/register?next=trial">Create an account</Link><Link className="kk-btn-ghost" href="/login?next=trial">Log in</Link></div>
+        <p>New trials are no longer available. Sign in to view an existing trial, or choose a paid plan.</p>
+        <div className="kk-actions"><Link className="kk-btn" href="/register">Choose a plan</Link><Link className="kk-btn-ghost" href="/login?next=trial">Log in</Link></div>
         </> : loadFailed ? <p>Reload the page to try again.</p> : !trial ? <>
-          <p>Starting your trial gives you three days to answer five prepared questions. You can start it once per account.</p>
-          <form className="business-form" onSubmit={start}>
-            <label htmlFor="trial-title">Business title</label>
-            <input id="trial-title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} required />
-            <button type="submit" disabled={busy}>Start trial</button>
-          </form>
+        <p>New trials are no longer available. Choose a paid plan to get started.</p>
+        <Link className="kk-btn" href="/register">Choose a plan</Link>
         </> : <>
           <h2>{trial.title}</h2>
           <p>Trial ends: {new Date(trial.expiresAt).toLocaleString()}. {trial.active ? 'Save your answers before it ends.' : 'Your trial has ended; saved answers remain available to view and print.'}</p>
