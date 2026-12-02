@@ -43,13 +43,42 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  return <AuthShell eyebrow="Account help" title="Let’s get you back in." description="Enter the email you used to register. We’ll send a link to choose a new password.">
-    {status.isSubmitted ? <div role="status" className="new-form-success"><strong>Check your inbox.</strong><p>{status.message}</p><p>Check your spam folder too. Reset links expire after one hour.</p><Link href="/login">Back to login</Link></div> :
-    <form className="new-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
-      <label className="new-field">Email address<input name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
-      {status.error && <p role="alert" className="new-form-error">{status.error}</p>}
-      <button className="new-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending reset link…' : 'Send reset link'}</button>
-    </form>}
-    <p className="new-auth-switch">Remember your password? <Link href="/login">Log in</Link></p>
-  </AuthShell>
+  return (
+    <AuthShell
+      eyebrow="Account help"
+      title="Let’s get you back in."
+      description="Enter the email you used to register. We’ll send a link to choose a new password."
+    >
+      {status.isSubmitted ? (
+        <div role="status" className="kk-alert-success">
+          <strong>Check your inbox.</strong>
+          <p>{status.message}</p>
+          <p>Check your spam folder too. Reset links expire after one hour.</p>
+          <Link href="/login">Back to login</Link>
+        </div>
+      ) : (
+        <form className="kk-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+          <label className="kk-field">
+            Email address
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+          {status.error && <p role="alert" className="kk-alert-error">{status.error}</p>}
+          <button className="kk-btn" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Sending reset link…' : 'Send reset link'}
+          </button>
+        </form>
+      )}
+      <p className="kk-auth-switch">
+        Remember your password? <Link href="/login">Log in</Link>
+      </p>
+    </AuthShell>
+  )
 }

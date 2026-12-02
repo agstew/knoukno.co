@@ -1,30 +1,187 @@
-import TrialLink from './components/trial-link'
 import Link from 'next/link'
 import PublicHeader from './components/public-header'
 import PublicFooter from './components/public-footer'
 import QuestionPreview from './components/question-preview'
+import TrialLink from './components/trial-link'
 
-const topics = [
-  ['Your starting point', 'Turn an idea into a direction.', 'Work out what you want to offer, the problem it solves, and what makes it worth pursuing.'],
-  ['Your customers', 'Know who you’re building for.', 'Think through the people you want to serve and why they would choose your business.'],
-  ['Money & operations', 'Make the everyday work clearer.', 'Explore pricing, costs, routines, and the decisions that keep a business moving.'],
-  ['People & growth', 'Plan for what comes next.', 'Consider your team, your capacity, and what sustainable progress could look like.']
+const pillars = [
+  {
+    tag: '01 · Law & Structure',
+    title: 'Put the business on solid ground.',
+    description: 'Work through entity choice, registration, taxes, permits, and contracts before you commit.',
+  },
+  {
+    tag: '02 · Customers & Market',
+    title: 'Know who you are building for.',
+    description: 'Clarify the problem you solve, who pays for it, and why customers choose you.',
+  },
+  {
+    tag: '03 · Money & Operations',
+    title: 'Make the daily math clear.',
+    description: 'Plan pricing, cash flow, margins, routines, and systems that keep operations running.',
+  },
+  {
+    tag: '04 · People & Growth',
+    title: 'Prepare for your next hire.',
+    description: 'Define roles, capacity, onboarding, and sustainable growth milestones at your own pace.',
+  },
 ]
+
+const faqs = [
+  [
+    'Do I need an existing business to start?',
+    'No. You can start with an early idea, a business you are planning to launch, or one you already run.',
+  ],
+  [
+    'Are the answers written for me?',
+    'We provide structured business prompts and concrete examples to get you started. You write your own answers so the plan reflects your real business.',
+  ],
+  [
+    'How does payment and billing work?',
+    'Plans are billed through the live PayPal Subscriptions API. Complete payment with PayPal before creating your account, and manage or cancel anytime in your PayPal account.',
+  ],
+]
+
 export default function HomePage() {
-  return <div className="new-site"><PublicHeader /><main id="main-content">
-    <section className="new-hero new-container"><div className="new-hero-copy"><p className="new-kicker">For the business you’re ready to build</p><h1>Big idea.<br />Clearer plan.<br /><span>Your next step.</span></h1><p className="new-hero-lead">You don’t need every answer to get started. Just the right questions—and a place to work through them.</p><div className="new-actions"><TrialLink className="new-button">Get started</TrialLink><a className="new-text-link" href="#how-it-works">See how it works</a></div><p className="new-small">Your questions. Your answers. Your next step.</p></div><QuestionPreview /></section>
-    <div className="new-benefits"><div className="new-container"><span>Built around <strong>your thinking.</strong></span><span>Practical prompts</span><span>Your answers, saved</span><span>Room to review & grow</span></div></div>
-    <section id="how-it-works" className="new-section new-container"><div className="new-section-heading"><div><p className="new-kicker">Simple by design</p><h2>Less guesswork.<br />More getting started.</h2></div><p>Make space for the decisions that matter. Kno U Kno gives your thinking a structure, one useful question at a time.</p></div><div className="new-steps">
-      <article><span className="new-step-icon" aria-hidden="true">?</span><h3>Find your question</h3><p>Start with prepared prompts about the real work of building a business.</p></article>
-      <article><span className="new-step-icon" aria-hidden="true">✎</span><h3>Make the answer yours</h3><p>Use an example to get going, then write what makes sense for your own idea.</p></article>
-      <article><span className="new-step-icon" aria-hidden="true">✓</span><h3>Keep your progress</h3><p>Save your answers, return to review them, and print a copy when you need it.</p></article>
-    </div></section>
-    <section id="explore" className="new-explore"><div className="new-container"><div className="new-section-heading"><div><p className="new-kicker">Questions for the whole picture</p><h2>A business is more<br />than a good idea.</h2></div><p>Explore the decisions behind it. From your first customer to your next hire, start turning “what if” into “what next.”</p></div><div className="new-topic-grid">{topics.map(([topic,title,description])=><article key={topic}><p className="new-topic-label">{topic}</p><h3>{title}</h3><p>{description}</p></article>)}</div><TrialLink className="new-button">Get started</TrialLink></div></section>
-    <section id="price" className="new-section new-container"><p className="new-kicker">Plans</p><h2>Plan your next step.</h2><p>Choose and pay for a Kno U Kno plan before creating your account.</p><Link className="new-button" href="/register">View plans</Link></section>
-    <section className="new-faq new-container"><div><p className="new-kicker">A few good questions</p><h2>Before you begin.</h2><p>Still wondering about something?<br /><a href="mailto:knoukno006@gmail.com">Get in touch</a>.</p></div><div>{[
-      ['Do I need an existing business?', 'No. You can start with an idea, a business you are planning, or one you already run. Bring your own experience and work through the questions at your pace.'],
-      ['Are these answers written for me?', 'The prompts and examples give you a starting point. You write your own answers for your business. The materials are for general learning, not personalized professional advice.']
-    ].map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>
-    <section className="new-final new-container"><p className="new-kicker">Know you know.</p><h2>Give your idea<br />somewhere to grow.</h2><TrialLink className="new-button">Choose a plan</TrialLink><p>Already started? <Link href="/login">Log in to your account</Link></p></section>
-  </main><PublicFooter /></div>
+  return (
+    <div className="kk-site">
+      <PublicHeader />
+      <main id="main-content">
+        <section className="kk-hero">
+          <div className="kk-container kk-hero-grid">
+            <div>
+              <p className="kk-kicker">Business Learning Platform</p>
+              <h1>
+                Build a business you<br />
+                <span>actually understand.</span>
+              </h1>
+              <p className="kk-hero-lead">
+                Kno U Kno gives you the practical questions experienced operators ask—plus a private notebook to write, grade, rank, and print your own answers.
+              </p>
+              <div className="kk-actions">
+                <TrialLink className="kk-btn">Choose a plan</TrialLink>
+                <a className="kk-btn kk-btn-outline" href="#how-it-works">See how it works</a>
+              </div>
+              <p className="kk-hero-note">Your questions. Your answers. Your next step.</p>
+            </div>
+            <QuestionPreview />
+          </div>
+        </section>
+
+        <div className="kk-strip">
+          <div className="kk-container kk-strip-inner">
+            <span className="kk-strip-item"><span className="kk-strip-dot" aria-hidden="true" />Practical prompts</span>
+            <span className="kk-strip-item"><span className="kk-strip-dot" aria-hidden="true" />Answers saved to MongoDB</span>
+            <span className="kk-strip-item"><span className="kk-strip-dot" aria-hidden="true" />Self-grading &amp; ranking</span>
+            <span className="kk-strip-item"><span className="kk-strip-dot" aria-hidden="true" />Print-ready business plan</span>
+          </div>
+        </div>
+
+        <section id="how-it-works" className="kk-section">
+          <div className="kk-container">
+            <div className="kk-section-head">
+              <div>
+                <p className="kk-kicker">How it works</p>
+                <h2>Less guesswork.<br />Clearer decisions.</h2>
+              </div>
+              <p>
+                Skip generic templates. Work through focused business questions in order, capture your thinking, and sharpen your plan over time.
+              </p>
+            </div>
+            <div className="kk-steps">
+              <article className="kk-step-card">
+                <span className="kk-step-num" aria-hidden="true">01</span>
+                <h3>Pick your question</h3>
+                <p>Start with prepared prompts covering formation, customers, finances, operations, and hiring.</p>
+              </article>
+              <article className="kk-step-card">
+                <span className="kk-step-num" aria-hidden="true">02</span>
+                <h3>Write your real answer</h3>
+                <p>Use the included example for context, then write the answer that fits your specific business.</p>
+              </article>
+              <article className="kk-step-card">
+                <span className="kk-step-num" aria-hidden="true">03</span>
+                <h3>Grade, rank &amp; print</h3>
+                <p>Save your progress, grade your own readiness, rank top answers, and print your plan anytime.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="explore" className="kk-section kk-curriculum">
+          <div className="kk-container">
+            <div className="kk-section-head">
+              <div>
+                <p className="kk-kicker">Curriculum</p>
+                <h2>A business is more<br />than a good idea.</h2>
+              </div>
+              <p>
+                Explore the real decisions behind launching and running a company—from legal structure to cash flow and hiring.
+              </p>
+            </div>
+            <div className="kk-pillars">
+              {pillars.map((pillar) => (
+                <article className="kk-pillar" key={pillar.tag}>
+                  <p className="kk-pillar-tag">{pillar.tag}</p>
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.description}</p>
+                </article>
+              ))}
+            </div>
+            <TrialLink className="kk-btn">Get started</TrialLink>
+          </div>
+        </section>
+
+        <section id="price" className="kk-section">
+          <div className="kk-container">
+            <div className="kk-plans-banner">
+              <div>
+                <p className="kk-kicker">Plans &amp; PayPal Checkout</p>
+                <h2>Plan your next step.</h2>
+                <p>
+                  Choose from Member, Member Bonus, Pro, or Pro Bonus—powered live by the PayPal Subscriptions API—before creating your account.
+                </p>
+              </div>
+              <Link className="kk-btn" href="/register">View plans</Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="kk-section">
+          <div className="kk-container kk-faq-grid">
+            <div>
+              <p className="kk-kicker">Questions</p>
+              <h2>Before you begin.</h2>
+              <p>
+                Still have a question? <a href="mailto:knoukno006@gmail.com">Email us anytime</a>.
+              </p>
+            </div>
+            <div className="kk-faq-list">
+              {faqs.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>
+                    {question}
+                    <span aria-hidden="true">+</span>
+                  </summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="kk-container">
+          <div className="kk-final-cta">
+            <p className="kk-kicker">Know you know.</p>
+            <h2>Give your business idea a structured place to grow.</h2>
+            <TrialLink className="kk-btn">Choose a plan</TrialLink>
+            <p className="kk-final-sub">
+              Already have an account? <Link href="/login">Log in</Link>
+            </p>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
+  )
 }

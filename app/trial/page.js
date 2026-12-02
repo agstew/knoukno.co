@@ -87,7 +87,7 @@ export default function FreeTrialPage() {
     }
   }
 
-  return <div className="new-site" onClickCapture={event => {
+  return <div className="kk-site" onClickCapture={event => {
     if (event.target.closest('a') && trial && answer !== (trial.answers?.[index] || '') && !window.confirm('You have an unsaved answer. Leave without saving?')) {
       event.preventDefault()
       event.stopPropagation()
@@ -99,7 +99,7 @@ export default function FreeTrialPage() {
         <h1>Three-day trial</h1>
         {loading ? <p>Loading your trial...</p> : !signedIn ? <>
           <p>Register or sign in to start your one-time trial of five prepared questions and examples.</p>
-          <div className="new-actions"><Link className="new-button" href="/register?next=trial">Create an account</Link><Link className="new-text-link" href="/login?next=trial">Log in</Link></div>
+          <div className="kk-actions"><Link className="kk-btn" href="/register?next=trial">Create an account</Link><Link className="kk-btn-ghost" href="/login?next=trial">Log in</Link></div>
         </> : loadFailed ? <p>Reload the page to try again.</p> : !trial ? <>
           <p>Starting your trial gives you three days to answer five prepared questions. You can start it once per account.</p>
           <form className="business-form" onSubmit={start}>

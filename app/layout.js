@@ -1,5 +1,4 @@
 import './globals.css'
-import './redesign.css'
 
 export const metadata = {
   title: 'Kno U Kno | Business Learning Platform',

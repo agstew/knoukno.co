@@ -33,14 +33,41 @@ export default function LoginPage() {
     }
   }
 
-  return <AuthShell eyebrow="Welcome back" title="Pick up where you left off." description="Log in to your questions, your answers, and your next step." registerHref={registerLink}>
-    <form className="new-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
-      <label className="new-field">Email address<input type="email" name="email" autoComplete="email" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} placeholder="you@example.com" required /></label>
-      <PasswordField name="password" value={form.password} onChange={event => setForm(current => ({ ...current, password: event.target.value }))} required />
-      <Link className="new-form-link" href="/forgot-password">Forgot your password?</Link>
-      {error && <p role="alert" className="new-form-error">{error}</p>}
-      <button className="new-button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Logging in…' : 'Log in'}</button>
-    </form>
-    <p className="new-auth-switch">New to Kno U Kno? <Link href={registerLink}>Create an account</Link></p>
-  </AuthShell>
+  return (
+    <AuthShell
+      eyebrow="Welcome back"
+      title="Pick up where you left off."
+      description="Log in to your questions, your saved answers, and your next step."
+      registerHref={registerLink}
+    >
+      <form className="kk-auth-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+        <label className="kk-field">
+          Email address
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
+            placeholder="you@example.com"
+            required
+          />
+        </label>
+        <PasswordField
+          name="password"
+          value={form.password}
+          onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
+          required
+        />
+        <Link className="kk-form-link" href="/forgot-password">Forgot your password?</Link>
+        {error && <p role="alert" className="kk-alert-error">{error}</p>}
+        <button className="kk-btn" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Logging in…' : 'Log in'}
+        </button>
+      </form>
+      <p className="kk-auth-switch">
+        New to Kno U Kno? <Link href={registerLink}>Choose a plan</Link>
+      </p>
+    </AuthShell>
+  )
 }
