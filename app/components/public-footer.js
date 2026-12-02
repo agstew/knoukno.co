@@ -24,7 +24,7 @@ export default function PublicFooter() {
         <div>
           <h2>Contact</h2>
           <p>Questions about your plan or account?</p>
-          <a href="mailto:knoukno006@gmail.com">knoukno006@gmail.com</a>
+          <Link href="/contact">Contact us</Link>
         </div>
       </div>
       <div className="kk-container kk-footer-bottom">

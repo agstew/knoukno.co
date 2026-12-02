@@ -51,6 +51,8 @@ Copy `.env.example` and set values for:
 
 Password reset requires `MONGODB_URI`, `RESEND_API_KEY`, `RESEND_FROM`, and a publicly reachable `NEXT_PUBLIC_APP_URL`. Links expire after one hour, are single-use, and invalidate existing sessions. Reset requests for an account are limited to one per minute. Configure a verified sender in Resend.
 
+The contact form sends messages to `knoukno006@gmail.com` using `RESEND_API_KEY` and the verified `RESEND_FROM`, with the visitor's email as reply-to. It requires `MONGODB_URI` for rate limiting and reports delivery-provider errors to the visitor.
+
 ## Deployment
 
 The project includes a Railway configuration and Dockerfile for containerized deployment.

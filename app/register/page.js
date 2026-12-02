@@ -300,7 +300,7 @@ export default function RegisterPage() {
         Already registered? <Link href="/login">Log in</Link>
       </p>
       <p className="kk-small-note">
-        Paid but unable to finish? <a href="mailto:knoukno006@gmail.com">Contact us</a>. Do not pay again.
+        Paid but unable to finish? <Link href="/contact">Contact us</Link>. Do not pay again.
       </p>
     </AuthShell>
   )

@@ -153,7 +153,7 @@ export default function HomePage() {
               <p className="kk-kicker">Questions</p>
               <h2>Before you begin.</h2>
               <p>
-                Still have a question? <a href="mailto:knoukno006@gmail.com">Email us anytime</a>.
+                Still have a question? <Link href="/contact">Contact us anytime</Link>.
               </p>
             </div>
             <div className="kk-faq-list">
