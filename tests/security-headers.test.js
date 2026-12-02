@@ -27,3 +27,12 @@ test('security headers apply to all routes without exposing the framework', asyn
     assert.ok(!headers['Content-Security-Policy'].includes("'unsafe-eval'"))
   }
 })
+
+test('privacy headers and canonical hostname protect account and checkout navigation', async () => {
+  const rules = await nextConfig.headers()
+  const headers = Object.fromEntries(rules[0].headers.map(({ key, value }) => [key, value]))
+  assert.equal(headers['Referrer-Policy'], 'no-referrer')
+  assert.equal(headers['Permissions-Policy'], 'camera=(), microphone=(), geolocation=()')
+  const redirects = await nextConfig.redirects()
+  assert.ok(redirects.some(rule => rule.has?.[0]?.value === 'knoukno.co' && rule.destination === 'https://www.knoukno.co/:path*' && rule.permanent))
+})
